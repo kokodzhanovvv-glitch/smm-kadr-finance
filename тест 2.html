@@ -1,0 +1,615 @@
+
+<h2 class="sr-only">Финансовый менеджер проектов компании — управление зарплатами и прибылью</h2>
+
+
+<style>
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body{
+  font-family:Inter,sans-serif;
+  background:#0f1115;
+  color:#fff;
+}
+
+.app{
+  padding:24px;
+  max-width:1400px;
+  margin:auto;
+}
+
+.card{
+  background:#181b22;
+  border:1px solid #262b36;
+  border-radius:20px;
+  padding:20px;
+  margin-bottom:18px;
+  box-shadow:0 10px 30px rgba(0,0,0,.25);
+}
+
+.tabs{
+  display:flex;
+  gap:10px;
+  margin-bottom:20px;
+}
+
+.tab{
+  border:none;
+  background:#1b1f27;
+  color:#9ca3af;
+  padding:12px 18px;
+  border-radius:14px;
+  cursor:pointer;
+  transition:.2s;
+  font-weight:500;
+}
+
+.tab:hover{
+  background:#232834;
+  color:#fff;
+}
+
+.tab.active{
+  background:#3b82f6;
+  color:#fff;
+}
+
+.stat-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:15px;
+  margin-bottom:20px;
+}
+
+.stat{
+  background:#181b22;
+  border:1px solid #262b36;
+  border-radius:18px;
+  padding:18px;
+}
+
+.stat-label{
+  color:#9ca3af;
+  font-size:13px;
+  margin-bottom:8px;
+}
+
+.stat-value{
+  font-size:28px;
+  font-weight:700;
+}
+
+.green{
+  color:#22c55e;
+}
+
+.blue{
+  color:#60a5fa;
+}
+
+input,select{
+  width:100%;
+  height:46px;
+  border-radius:12px;
+  border:1px solid #303646;
+  background:#11141a;
+  color:#fff;
+  padding:0 14px;
+  font-size:14px;
+}
+
+input:focus,
+select:focus{
+  outline:none;
+  border-color:#3b82f6;
+  box-shadow:0 0 0 4px rgba(59,130,246,.15);
+}
+
+.form-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  margin-bottom:14px;
+}
+
+.btn{
+  height:44px;
+  border:none;
+  border-radius:12px;
+  padding:0 18px;
+  cursor:pointer;
+  font-weight:600;
+  transition:.2s;
+}
+
+.btn.primary{
+  background:#3b82f6;
+  color:#fff;
+}
+
+.btn.primary:hover{
+  background:#2563eb;
+}
+
+.btn.danger{
+  background:#ef4444;
+  color:#fff;
+}
+
+.btn.small{
+  height:34px;
+  font-size:12px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+th{
+  text-align:left;
+  color:#9ca3af;
+  font-size:12px;
+  padding:14px;
+}
+
+td{
+  padding:14px;
+  border-top:1px solid #262b36;
+}
+
+tr:hover{
+  background:#1f2430;
+}
+
+.worker-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:#232834;
+  border-radius:999px;
+  padding:8px 12px;
+  margin:4px;
+  font-size:13px;
+}
+
+.amount-highlight{
+  color:#22c55e;
+  font-weight:700;
+}
+
+.company-share{
+  color:#60a5fa;
+  font-weight:700;
+}
+
+.section-title{
+  font-size:18px;
+  font-weight:700;
+  margin-bottom:16px;
+}
+
+.empty{
+  text-align:center;
+  color:#9ca3af;
+  padding:40px;
+}
+
+.divider{
+  border:none;
+  border-top:1px solid #2b3140;
+  margin:16px 0;
+}
+
+.section { display:none; }
+.section.active { display:block; }
+.flex-between{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+}
+.flex-gap{
+display:flex;
+align-items:center;
+gap:10px;
+}
+.table-wrap{
+overflow-x:auto;
+}
+.pct-row{
+display:flex;
+align-items:center;
+gap:10px;
+margin-bottom:10px;
+}
+.total-pct{
+padding:12px;
+border-radius:12px;
+font-size:14px;
+font-weight:600;
+}
+.total-pct.ok{
+background:#14532d;
+color:#86efac;
+}
+.total-pct.warn{
+background:#78350f;
+color:#fcd34d;
+}
+.total-pct.err{
+background:#7f1d1d;
+color:#fca5a5;
+}
+.badge{
+padding:6px 10px;
+border-radius:999px;
+font-size:12px;
+font-weight:700;
+}
+.badge.active{
+background:#14532d;
+color:#86efac;
+}
+</style>
+
+
+<div class="app">
+  <div class="stat-grid" id="global-stats">
+    <div class="stat"><div class="stat-label">Всего проектов</div><div class="stat-value" id="gs-total">0</div></div>
+    <div class="stat"><div class="stat-label">Общая выручка</div><div class="stat-value blue" id="gs-revenue">0 сом</div></div>
+    <div class="stat"><div class="stat-label">Выплачено зарплат</div><div class="stat-value" id="gs-salaries">0 сом</div></div>
+    <div class="stat"><div class="stat-label">Прибыль компании</div><div class="stat-value green" id="gs-profit">0 сом</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('projects')"><i class="ti ti-folder" aria-hidden="true"></i> Проекты</button>
+    <button class="tab" onclick="showTab('workers')"><i class="ti ti-users" aria-hidden="true"></i> Сотрудники</button>
+    <button class="tab" onclick="showTab('new-project')"><i class="ti ti-plus" aria-hidden="true"></i> Новый проект</button>
+    <button class="tab" onclick="showTab('report')"><i class="ti ti-chart-bar" aria-hidden="true"></i> Отчёт</button>
+  </div>
+
+  <div id="tab-projects" class="section active">
+    <div id="projects-list"></div>
+  </div>
+
+  <div id="tab-workers" class="section">
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:1rem">
+        <div class="section-title" style="margin:0">Список сотрудников (20 чел.)</div>
+        <button class="btn small primary" onclick="openAddWorker()"><i class="ti ti-plus" aria-hidden="true"></i> Добавить</button>
+      </div>
+      <div id="workers-table-wrap" class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Имя</th><th>Должность</th><th>Проектов участвовал</th><th>Всего заработал</th><th></th></tr></thead>
+          <tbody id="workers-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" id="add-worker-card" style="display:none">
+      <div class="section-title">Добавить сотрудника</div>
+      <div class="form-row">
+        <div class="form-group"><label>Имя</label><input id="w-name" placeholder="Иван Петров"></div>
+        <div class="form-group"><label>Должность</label><input id="w-role" placeholder="Разработчик"></div>
+      </div>
+      <div class="flex-gap">
+        <button class="btn primary" onclick="addWorker()">Добавить</button>
+        <button class="btn" onclick="document.getElementById('add-worker-card').style.display='none'">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-new-project" class="section">
+    <div class="card">
+      <div class="section-title">Информация о проекте</div>
+      <div class="form-row">
+        <div class="form-group"><label>Название проекта</label><input id="p-name" placeholder="Проект Альфа"></div>
+        <div class="form-group"><label>Сумма проекта (сом)</label><input id="p-amount" type="number" placeholder="500000" oninput="recalcPreview()"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Клиент</label><input id="p-client" placeholder="ТОО Ромашка"></div>
+        <div class="form-group"><label>Дата завершения</label><input id="p-date" type="date"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Участники и их доли (%)</div>
+      <div id="pct-rows"></div>
+      <button class="btn small" onclick="addPctRow()" style="margin-top:6px"><i class="ti ti-plus" aria-hidden="true"></i> Добавить участника</button>
+      <div id="pct-total-info" class="total-pct warn" style="margin-top:10px">Сумма долей: 0% (осталось 100% — прибыль компании)</div>
+    </div>
+
+    <div class="card" id="preview-card">
+      <div class="section-title">Предварительный расчёт</div>
+      <div id="preview-content"><div class="empty">Введите сумму проекта и добавьте участников</div></div>
+    </div>
+
+    <button class="btn primary" onclick="createProject()" style="width:100%">Создать проект и начислить зарплаты</button>
+  </div>
+
+  <div id="tab-report" class="section">
+    <div id="report-content"></div>
+  </div>
+</div>
+
+<script>
+let workers = [
+  {id:1,name:'Рамиль Кадыров',role:'Руководитель'},
+  {id:2,name:'Радмир Кокоджанов',role:'Босс'},
+  {id:3,name:'Тариэль Жамалдинов',role:'Руководить отдела маркетинга'},
+  {id:4,name:'Арсен Абдырахманов',role:'Маркетолог'},
+  {id:5,name:'Даткайым',role:'Мобилограф'},
+  {id:6,name:'Эржан',role:'Таргетолог'},
+  {id:7,name:'Бегимай',role:'Менеджер по продажам'},
+  {id:8,name:'Асема',role:'Менеджер по продажам'},
+  {id:9,name:'Артур',role:'Менеджер по продажам'},
+  {id:10,name:'Актан',role:'Мобилограф'},
+  {id:11,name:'Надыр',role:'Мобилограф'},
+  {id:12,name:'Азиза',role:'Амбассадор'},
+  {id:13,name:'Гузаль',role:'Амбассадор'},
+  {id:14,name:'Салима',role:'Амбассадор'},
+];
+let projects = [];
+let pctRows = [];
+let workerIdCounter = 11;
+let projectIdCounter = 1;
+
+function fmt(n){ 
+  return Math.round(n).toLocaleString('ru-RU') + ' сом';
+}
+
+function showTab(name){
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    const names=['projects','workers','new-project','report'];
+    t.classList.toggle('active', names[i]===name);
+  });
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='projects') renderProjects();
+  if(name==='workers') renderWorkers();
+  if(name==='report') renderReport();
+}
+
+function renderWorkers(){
+  const tb = document.getElementById('workers-tbody');
+  if(!workers.length){ tb.innerHTML='<tr><td colspan="6" class="empty">Нет сотрудников</td></tr>'; return; }
+  tb.innerHTML = workers.map((w,i)=>{
+    const participated = projects.filter(p=>p.members.some(m=>m.wid===w.id)).length;
+    const earned = projects.reduce((sum,p)=>{
+      const m=p.members.find(x=>x.wid===w.id);
+      return sum + (m ? p.amount*m.pct/100 : 0);
+    },0);
+    return `<tr>
+      <td style="color:var(--color-text-secondary)">${i+1}</td>
+      <td><strong style="font-weight:500">${w.name}</strong></td>
+      <td style="color:var(--color-text-secondary)">${w.role}</td>
+      <td>${participated}</td>
+      <td class="amount-highlight">${fmt(earned)}</td>
+      <td><button class="btn small danger" onclick="removeWorker(${w.id})"><i class="ti ti-trash" aria-hidden="true"></i></button></td>
+    </tr>`;
+  }).join('');
+}
+
+function openAddWorker(){ document.getElementById('add-worker-card').style.display='block'; }
+
+function addWorker(){
+  const name=document.getElementById('w-name').value.trim();
+  const role=document.getElementById('w-role').value.trim();
+  if(!name) return;
+  if(workers.length>=20){ alert('Максимум 20 сотрудников'); return; }
+  workers.push({id:workerIdCounter++,name,role:role||'Сотрудник'});
+  document.getElementById('w-name').value='';
+  document.getElementById('w-role').value='';
+  document.getElementById('add-worker-card').style.display='none';
+  renderWorkers();
+}
+
+function removeWorker(id){
+  workers=workers.filter(w=>w.id!==id);
+  renderWorkers();
+}
+
+function addPctRow(){
+  const id = Date.now();
+  pctRows.push({id});
+  renderPctRows();
+}
+
+function removePctRow(id){
+  pctRows=pctRows.filter(r=>r.id!==id);
+  renderPctRows();
+  recalcPreview();
+}
+
+function renderPctRows(){
+  const container=document.getElementById('pct-rows');
+  const usedIds=pctRows.map(r=>{
+    const sel=document.getElementById('prs-'+r.id);
+    return sel?parseInt(sel.value):null;
+  }).filter(Boolean);
+
+  container.innerHTML=pctRows.map(r=>{
+    const opts=workers.map(w=>`<option value="${w.id}">${w.name} — ${w.role}</option>`).join('');
+    return `<div class="pct-row">
+      <select id="prs-${r.id}" onchange="recalcPreview()">${opts}</select>
+      <input type="number" id="prp-${r.id}" min="1" max="100" placeholder="%" value="10" oninput="recalcPreview()" style="width:72px">
+      <span style="font-size:12px;color:var(--color-text-secondary)">%</span>
+      <button class="btn small danger" onclick="removePctRow(${r.id})"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>`;
+  }).join('');
+}
+
+function getPctData(){
+  return pctRows.map(r=>{
+    const sel=document.getElementById('prs-'+r.id);
+    const inp=document.getElementById('prp-'+r.id);
+    if(!sel||!inp) return null;
+    const wid=parseInt(sel.value);
+    const pct=parseFloat(inp.value)||0;
+    const w=workers.find(x=>x.id===wid);
+    return {wid,pct,name:w?w.name:'',role:w?w.role:''};
+  }).filter(Boolean);
+}
+
+function recalcPreview(){
+  const amount=parseFloat(document.getElementById('p-amount').value)||0;
+  const data=getPctData();
+  const totalPct=data.reduce((s,d)=>s+d.pct,0);
+  const companyPct=100-totalPct;
+  const info=document.getElementById('pct-total-info');
+  info.className='total-pct '+(totalPct>100?'err':totalPct===100?'ok':'warn');
+  info.textContent=`Сумма долей: ${totalPct.toFixed(1)}% → Компании остаётся: ${companyPct.toFixed(1)}%`;
+  const prev=document.getElementById('preview-content');
+  if(!amount||!data.length){ prev.innerHTML='<div class="empty">Введите сумму и добавьте участников</div>'; return; }
+  const rows=data.map(d=>`<tr>
+    <td>${d.name}</td>
+    <td style="color:var(--color-text-secondary)">${d.role}</td>
+    <td>${d.pct.toFixed(1)}%</td>
+    <td class="amount-highlight">${fmt(amount*d.pct/100)}</td>
+  </tr>`).join('');
+  const companyAmount=amount*companyPct/100;
+  prev.innerHTML=`<div class="table-wrap"><table>
+    <thead><tr><th>Сотрудник</th><th>Должность</th><th>Доля</th><th>Сумма зарплаты</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>
+  <hr class="divider">
+  <div class="flex-between" style="font-size:14px">
+    <span>💰 Прибыль компании (${companyPct.toFixed(1)}%)</span>
+    <span class="company-share">${fmt(companyAmount)}</span>
+  </div>`;
+}
+
+function createProject(){
+  const name=document.getElementById('p-name').value.trim();
+  const amount=parseFloat(document.getElementById('p-amount').value)||0;
+  const client=document.getElementById('p-client').value.trim();
+  const date=document.getElementById('p-date').value;
+  const data=getPctData();
+  const totalPct=data.reduce((s,d)=>s+d.pct,0);
+  if(!name){ alert('Введите название проекта'); return; }
+  if(!amount){ alert('Введите сумму проекта'); return; }
+  if(!data.length){ alert('Добавьте хотя бы одного участника'); return; }
+  if(totalPct>100){ alert('Сумма долей превышает 100%'); return; }
+  const companyPct=100-totalPct;
+  projects.push({
+    id:projectIdCounter++,
+    name,amount,client,date,
+    members:data,
+    companyPct,
+    companyAmount:amount*companyPct/100,
+    createdAt:new Date().toLocaleDateString('ru-RU'),
+    status:'active'
+  });
+  document.getElementById('p-name').value='';
+  document.getElementById('p-amount').value='';
+  document.getElementById('p-client').value='';
+  document.getElementById('p-date').value='';
+  pctRows=[];
+  renderPctRows();
+  recalcPreview();
+  updateGlobalStats();
+  showTab('projects');
+}
+
+function updateGlobalStats(){
+  const total=projects.length;
+  const revenue=projects.reduce((s,p)=>s+p.amount,0);
+  const salaries=projects.reduce((s,p)=>s+p.members.reduce((ss,m)=>ss+p.amount*m.pct/100,0),0);
+  const profit=projects.reduce((s,p)=>s+p.companyAmount,0);
+  document.getElementById('gs-total').textContent=total;
+  document.getElementById('gs-revenue').textContent=fmt(revenue);
+  document.getElementById('gs-salaries').textContent=fmt(salaries);
+  document.getElementById('gs-profit').textContent=fmt(profit);
+}
+
+function renderProjects(){
+  const container=document.getElementById('projects-list');
+  if(!projects.length){
+    container.innerHTML=`<div class="card"><div class="empty"><i class="ti ti-folder-open" style="font-size:32px;display:block;margin-bottom:8px" aria-hidden="true"></i>Проектов пока нет. Создайте первый!</div></div>`;
+    return;
+  }
+  container.innerHTML=projects.slice().reverse().map(p=>{
+    const salaryTotal=p.members.reduce((s,m)=>s+p.amount*m.pct/100,0);
+    const memberRows=p.members.map(m=>`<span class="worker-tag">${m.name} <span class="pct">${m.pct}% · ${fmt(p.amount*m.pct/100)}</span></span>`).join('');
+    return `<div class="card">
+      <div class="flex-between" style="margin-bottom:10px">
+        <div>
+          <div style="font-size:15px;font-weight:500">${p.name}</div>
+          <div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">${p.client||''} ${p.date?'· срок: '+p.date:''} · создан ${p.createdAt}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:18px;font-weight:500">${fmt(p.amount)}</div>
+          <span class="badge active">активный</span>
+        </div>
+      </div>
+      <div style="margin-bottom:10px">${memberRows}</div>
+      <hr class="divider">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px">
+        <div><span style="color:var(--color-text-secondary)">Выплачено зарплат: </span><span class="amount-highlight">${fmt(salaryTotal)}</span></div>
+        <div style="text-align:right"><span style="color:var(--color-text-secondary)">Прибыль компании: </span><span class="company-share">${fmt(p.companyAmount)} (${p.companyPct.toFixed(1)}%)</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderReport(){
+  const container=document.getElementById('report-content');
+  if(!projects.length){
+    container.innerHTML='<div class="card"><div class="empty">Нет данных для отчёта</div></div>';
+    return;
+  }
+  const revenue=projects.reduce((s,p)=>s+p.amount,0);
+  const salaries=projects.reduce((s,p)=>s+p.members.reduce((ss,m)=>ss+p.amount*m.pct/100,0),0);
+  const profit=projects.reduce((s,p)=>s+p.companyAmount,0);
+  const profitPct=revenue?((profit/revenue)*100).toFixed(1):0;
+
+  const workerStats={};
+  projects.forEach(p=>p.members.forEach(m=>{
+    if(!workerStats[m.wid]) workerStats[m.wid]={name:m.name,earned:0,projects:0};
+    workerStats[m.wid].earned+=p.amount*m.pct/100;
+    workerStats[m.wid].projects++;
+  }));
+  const topWorkers=Object.values(workerStats).sort((a,b)=>b.earned-a.earned).slice(0,5);
+
+  container.innerHTML=`<div class="stat-grid">
+    <div class="stat"><div class="stat-label">Общая выручка</div><div class="stat-value blue">${fmt(revenue)}</div></div>
+    <div class="stat"><div class="stat-label">Фонд зарплат</div><div class="stat-value">${fmt(salaries)}</div></div>
+    <div class="stat"><div class="stat-label">Прибыль компании</div><div class="stat-value green">${fmt(profit)}</div></div>
+    <div class="stat"><div class="stat-label">Маржа</div><div class="stat-value green">${profitPct}%</div></div>
+  </div>
+  <div class="card">
+    <div class="section-title">Топ сотрудников по заработку</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Сотрудник</th><th>Проектов</th><th>Заработано</th></tr></thead>
+      <tbody>${topWorkers.map(w=>`<tr>
+        <td>${w.name}</td>
+        <td>${w.projects}</td>
+        <td class="amount-highlight">${fmt(w.earned)}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <div class="section-title">Все проекты</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Проект</th><th>Клиент</th><th>Сумма</th><th>Зарплаты</th><th>Прибыль</th></tr></thead>
+      <tbody>${projects.map(p=>{
+        const sal=p.members.reduce((s,m)=>s+p.amount*m.pct/100,0);
+        return `<tr>
+          <td>${p.name}</td>
+          <td style="color:var(--color-text-secondary)">${p.client||'—'}</td>
+          <td>${fmt(p.amount)}</td>
+          <td>${fmt(sal)}</td>
+          <td class="company-share">${fmt(p.companyAmount)}</td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div>
+  </div>`;
+}
+
+renderWorkers();
+renderProjects();
+addPctRow();
+</script>
